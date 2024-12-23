@@ -1,110 +1,177 @@
 <div align="center">
-<h1>库名</h1>
+<h1>Lena4cj</h1>
 </div>
 
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-0.0%25-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/state-孵化/毕业-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.48.2-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
 ## 介绍
 
-简要的介绍库，包括主要完成什么功能，解决什么问题，符合什么标准，应用到哪些领域，有哪些主要的特点等。
+lena4cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe/lena.js) 的 Cangjie 移植版本，用于对图片添加滤波器。
 
-### 项目特性
+### 特性
 
-- 特性1
+目前支持的Filters：
+- 反色滤镜 | Invert
+- 对比度滤镜 | Contrast
+- 镜像滤镜 | Mirror
+- 红色滤镜 | Red
+- 绿色滤镜 | Green
+- 蓝色滤镜 | Blue
+- 亮度滤镜 | Brightness
+- 深褐色滤镜 | Sepia
+- 饱和度滤镜 | Saturation
+- 阈值滤镜 | Thresholding
+- 灰度滤镜 | Grayscale
+- 噪点滤镜 | Noise
+- Gamma滤镜 | Gamma
+- Roberts滤镜 | Roberts
+- 低通3x3滤镜 | Lowpass3
+- 低通5x5滤镜 | Lowpass5
+- 高通滤镜 | Highpass
+- Laplacian滤镜 | Laplacian
+- Prewitt垂直滤镜 | PrewittVertical
+- Prewitt水平滤镜 | PrewittHorizontal
+- 锐化滤镜 | Sharpen
+- Sobel垂直滤镜 | SobelVertical
+- Sobel水平滤镜 | SobelHorizontal
+- 高斯滤镜 | Gaussian
+- 大高斯滤镜 | BigGaussian
+- Canny边缘检测滤镜 | Canny
 
-- 特性2
 
-- 特性3
-
-### 项目计划
-
-介绍开发和维护等关键里程碑
-
-## 项目架构
-
-架构图文说明，包括模块说明、架构层次等详细说明。
+## 软件架构
 
 ### 源码目录
 
 ```shell
-.
-├── README.md             #整体介绍
-├── doc                   #文档目录，包括设计文档，API接口文档等
-│   ├── design.md         #设计文档
-│   └── feature_api.md    #特性接口文档
-├── src                   #源码目录
-│   └── Template.cj       #描述关键代码文件的功能
-└── test                  #测试代码目录
-    ├── HLT
-    └── LLT
+├─AppScope
+├─doc
+├─entry
+│  └─src
+│      └─main
+│          ├─cangjie
+│          └─resources
+├─lena
+│  └─src
+│      └─main
+│          ├─cangjie
+│          │  └─src
+│          └─resources
+└─hvigor
+
 ```
+
+- `AppScope` 全局资源存放目录和应用全局信息配置目录
+- `doc` API文档和使用手册存放目录
+- `entry` 工程模块 - 编译生成一个HAP
+- `entry src` APP代码目录
+- `entry src main` APP项目目录
+- `entry src main cangjie` 仓颉代码目录
+- `entry src main resources` 资源文件目录
+- `lena` 工程模块 - 编译生成一个har包
+- `lena src` 模块代码目录
+- `lena src main` 模块项目目录
+- `lena src main cangjie` 仓颉代码目录
+- `lena src main resources` 资源文件目录
+- `hvigor` 构建工具目录
 
 ### 接口说明
 
-主要类和函数接口说明，详见 [API](./doc/feature_api.md)
-
+主要类和函数接口说明详见 [API](doc/feature_api.md)
 
 ## 使用说明
+
 ### 编译构建
 
-描述具体的编译过程：
-
-```shell
-cpm update
-cpm build
-```
+1. 通过module引入
+    1. 克隆下载项目
+    2. 将library模块拷贝到应用项目下
+    3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "lena": "file:../lena"
+       ```json
+       {
+          "name": "entry",
+          "version": "1.0.0",
+          "description": "Please describe the basic information.",
+          "main": "",
+          "author": "",
+          "license": "",
+         "dependencies": {
+             "lena": "file:../lena"
+         }
+       }
+       ```
+    4. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，在 [dependencies] 字段下添加
+        ``` toml
+        [dependencies.lena]
+          path = "../../../../lena/src/main/cangjie"
+          version = "1.0.0"
+        ```
+       toml变为
+        ``` toml
+        [dependencies]
+          [dependencies.cj_res_entry]
+            path = "./cj_res"
+            version = "1.0.0"
+          [dependencies.lena]
+            path = "../../../../lena/src/main/cangjie"
+            version = "1.0.0"
+        ```
+    5. 在项目中使用 import lena.* 引用该项目
+       ```cangjie
+       import lena.*
+       ```
 
 ### 功能示例
-#### xxx 功能示例
-
-功能示例描述:
-
-示例代码如下：
-
 ```cangjie
-import xxx.*
-main() {
- xxxx
+@Entry
+@Component
+class EntryView {
+    @State
+    var pixelMap: ?PixelMap = Option<PixelMap>.None
+    @State
+    var imgWidth: Int64 = 0;
+    @State
+    var imgHeight: Int64 = 0;
+
+    var settings: RenderingContextSettings = RenderingContextSettings(antialias: true)
+
+    @State
+    var context: CanvasRenderingContext2D = CanvasRenderingContext2D(this.settings)
+
+    protected override func aboutToAppear() {
+        resetImage()
+    }
+
+    func resetImage() {
+         (this.pixelMap, this.imgWidth, this.imgHeight) =
+             PixelMapUtils.createPixelMap(@r(app.media.lena), getGlobalAbilityContext())
+         this.pixelMap = applyFilter(this.pixelMap.getOrThrow(), this.filterTypes[Int64(this.selectIndex)].filterType)
+    }
+
+    func build() {
+        Column {
+            Canvas(this.context).onReady({ =>
+                this.context.drawImage(this.pixelMap.getOrThrow(), 0, 0, imgWidth, imgHeight, 0, 0, imgWidth, imgHeight)
+            })
+        }
+    }
 }
-```
-
-执行结果如下：
-
-```shell
-xxx
-```
-
-#### xxxx 功能示例
-
-功能示例描述:
-
-示例代码如下：
-
-```cangjie
-import xxx.*
-main() {
- xxxx
-}
-```
-
-执行结果如下：
-
-```shell
-xxx
 ```
 
 ## 约束与限制
-描述环境限制，版本限制，依赖版本等
+
+1. 当前基于 deveco-studio-5.0.3.910 版本实现
 
 ## 开源协议
-[xx License]()
+
+本项目基于 [Apache License 2.0](./LICENSE) ，请自由的享受和参与开源。
 
 ## 参与贡献
 
 欢迎给我们提交PR，欢迎给我们提交Issue，欢迎参与任何形式的贡献。
+

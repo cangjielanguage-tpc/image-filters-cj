@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "lena",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}
