@@ -1,6 +1,7 @@
 <div align="center">
-<h1>Lena4cj</h1>
+<h1>image-filters-cj</h1>
 </div>
+
 
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
@@ -11,7 +12,7 @@
 
 ## 介绍
 
-lena4cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe/lena.js) 的 Cangjie 移植版本，用于对图片添加滤波器。
+image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe/lena.js) 的 Cangjie 移植版本，用于对图片添加滤波器。
 
 ### 特性
 
@@ -169,7 +170,7 @@ class EntryView {
 
 ## 开源协议
 
-本项目基于 [Apache License 2.0](./LICENSE) ，请自由的享受和参与开源。
+本项目基于 [MIT](./LICENSE) ，请自由的享受和参与开源。
 
 ## 参与贡献
 
