@@ -170,7 +170,7 @@ class EntryView {
 
 ## 开源协议
 
-本项目基于 [MIT](./LICENSE) ，请自由的享受和参与开源。
+本项目基于 [MIT](https://gitcode.com/Cangjie-TPC/image-filters-cj/blob/develop/LISCENCE) ，请自由的享受和参与开源。
 
 ## 参与贡献
 
