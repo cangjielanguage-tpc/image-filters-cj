@@ -1,0 +1,11 @@
+[
+    {
+        "Name": "FloatingMenu",
+        "License": "Apache License",
+        "License File": " LICENSE ",
+        "Version Number": "1.0.0",
+        "Owner": "davidsonfellipe",
+        "Upstream URL": "https://github.com/davidsonfellipe/lena.js",
+        "Description": "Library for image processing"
+        }
+]

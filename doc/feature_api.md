@@ -1,62 +1,21 @@
 # Lena图像处理库
 
 ## 支持接口
-### applyFilter
-对PixelMap形式的图像应用filterType标识的图像类型进行处理。
 
-```cangjie
-public func applyFilter(image: PixelMap, filterType: FilterType);
-```
-##### 参数：
-
-image: PixelMap类型，需要处理的图像。<br>
-filterType: FilterType枚举类型，指定应用的滤镜类型。<br>
-##### 返回值：
-
-无返回值。
 ### filterImage
 在CanvasRenderingContext2D上下文中对图像应用滤镜。<br>
 
 ```cangjie
-public func filterImage(ctx: CanvasRenderingContext2D, filterType: FilterType, image: PixelMap);
+func applyFilter(ctx: CanvasRenderingContext2D, filterType: FilterType, width: Int64, height: Int64): PixelMap 
 ```
 ##### 参数：
 
-ctx: CanvasRenderingContext2D类型，绘图上下文。<br>
-filterType: FilterType枚举类型，指定应用的滤镜类型。<br>
-image: PixelMap类型，需要处理的图像。<br>
+`ctx`: CanvasRenderingContext2D类型，绘图上下文。<br>
+`filterType`: FilterType枚举类型，指定应用的滤镜类型。<br>
+`image`: PixelMap类型，需要处理的图像。<br>
 ##### 返回值：
 
-无返回值。<br>
-### printCanvas
-将处理后的图像打印到CanvasRenderingContext2D上下文中。<br>
-
-```cangjie
-public func printCanvas(ctx: CanvasRenderingContext2D, image: PixelMap);
-```
-##### 参数：
-
-ctx: CanvasRenderingContext2D类型，绘图上下文。<br>
-image: PixelMap类型，需要打印的图像。
-##### 返回值：
-
-无返回值。
-### redrawCanvas
-重新绘制CanvasRenderingContext2D上下文中的图像，并应用滤镜。
-
-```cangjie
-public func redrawCanvas(ctx: CanvasRenderingContext2D, filterType: FilterType, width: Int64, height: Int64);
-```
-##### 参数：
-
-ctx: CanvasRenderingContext2D类型，绘图上下文。 <br>
-filterType: FilterType枚举类型，指定应用的滤镜类型。<br>
-width: Int64类型，图像的宽度。<br>
-height: Int64类型，图像的高度。<br>
-
-##### 返回值：<br>
-无返回值。<br>
-
+处理好的PixelMap, BGRA_8888形式 <br>
 
 
 ### 支持的FilterType

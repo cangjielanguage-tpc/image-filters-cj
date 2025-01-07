@@ -13,10 +13,22 @@
 ## 介绍
 
 image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe/lena.js) 的 Cangjie 移植版本，用于对图片添加滤波器。
+### 效果展示
+
+![效果展示1](./doc/image/lena4.gif )
+
+
+![效果展示1](./doc/image/lena1.gif )
+
+
+![效果展示1](./doc/image/lena2.gif )
+
+
+![效果展示1](./doc/image/lena3.gif )
 
 ### 特性
 
-目前支持的Filters：
+支持的Filters：
 - 反色滤镜 | Invert
 - 对比度滤镜 | Contrast
 - 镜像滤镜 | Mirror
@@ -43,6 +55,8 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
 - 高斯滤镜 | Gaussian
 - 大高斯滤镜 | BigGaussian
 - Canny边缘检测滤镜 | Canny
+
+支持多种Filters叠加
 
 
 ## 软件架构
@@ -132,16 +146,16 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
 @Entry
 @Component
 class EntryView {
-    @State
-    var pixelMap: ?PixelMap = Option<PixelMap>.None
+    @State var outPutPixelMap: ?PixelMap = Option<PixelMap>.None
+
+    @State var imgBitmap: ?ImageBitmap = Option<ImageBitmap>.None
+
     @State
     var imgWidth: Int64 = 0;
     @State
     var imgHeight: Int64 = 0;
 
     var settings: RenderingContextSettings = RenderingContextSettings(antialias: true)
-
-    @State
     var context: CanvasRenderingContext2D = CanvasRenderingContext2D(this.settings)
 
     protected override func aboutToAppear() {
@@ -149,20 +163,21 @@ class EntryView {
     }
 
     func resetImage() {
-         (this.pixelMap, this.imgWidth, this.imgHeight) =
-             PixelMapUtils.createPixelMap(@r(app.media.lena), getGlobalAbilityContext())
-         this.pixelMap = applyFilter(this.pixelMap.getOrThrow(), this.filterTypes[Int64(this.selectIndex)].filterType)
+        this.appliedFilters = ""
+        var context = getGlobalAbilityContext()
+        (this.imgBitmap, this.imgWidth, this.imgHeight) = PixelMapUtils.createImageBitmap(@r(app.media.lena), context)
     }
-
+    
     func build() {
-        Column {
-            Canvas(this.context).onReady({ =>
-                this.context.drawImage(this.pixelMap.getOrThrow(), 0, 0, imgWidth, imgHeight, 0, 0, imgWidth, imgHeight)
-            })
-        }
+        Canvas(this.context).onReady({ =>
+            this.context.drawImage(this.imgBitmap.getOrThrow(), 0, 0, imgWidth, imgHeight)
+            this.outPutPixelMap = applyFilter(this.context, this.filterTypes[Int64(this.selectIndex)].filterType, imgWidth, imgHeight)
+            this.context.drawImage(this.outPutPixelMap.getOrThrow(), 0, 0, imgWidth, imgHeight)
+        })
     }
 }
 ```
+仅演示API使用，详细例子可参考[DEMO](./entry/src/main/cangjie/src/index.cj)。
 
 ## 约束与限制
 
@@ -170,7 +185,7 @@ class EntryView {
 
 ## 开源协议
 
-本项目基于 [MIT](https://gitcode.com/Cangjie-TPC/image-filters-cj/blob/develop/LISCENCE) ，请自由的享受和参与开源。
+本项目基于 [MIT License](https://gitcode.com/Cangjie-TPC/image-filters-cj/blob/develop/LISCENCE)。
 
 ## 参与贡献
 
