@@ -2,11 +2,28 @@
 
 ## 支持接口
 
-### filterImage
-在CanvasRenderingContext2D上下文中对图像应用滤镜。<br>
+### applyFilter
+
+对 PixelMap 直接应用指定滤镜，返回处理后的新 PixelMap。<br>
 
 ```cangjie
-func applyFilter(ctx: CanvasRenderingContext2D, filterType: FilterType, width: Int64, height: Int64): PixelMap 
+public func applyFilter(image: PixelMap, filterType: FilterType): PixelMap
+```
+##### 参数：
+
+`image`: PixelMap类型，需要处理的图像。<br>
+`filterType`: FilterType枚举类型，指定应用的滤镜类型。<br>
+##### 返回值：
+
+处理好的PixelMap，RGBA_8888 格式 <br>
+
+
+### filterImage
+
+在Canvas上下文中绘制并应用滤镜（结果直接绘制到画布，无返回值）。<br>
+
+```cangjie
+public func filterImage(ctx: CanvasRenderingContext2D, filterType: FilterType, image: PixelMap): Unit
 ```
 ##### 参数：
 
@@ -15,8 +32,31 @@ func applyFilter(ctx: CanvasRenderingContext2D, filterType: FilterType, width: I
 `image`: PixelMap类型，需要处理的图像。<br>
 ##### 返回值：
 
-处理好的PixelMap, BGRA_8888形式 <br>
+无（Unit），滤镜结果绘制到 ctx 对应的画布。<br>
 
+
+### printCanvas
+
+把 PixelMap 原样绘制到画布，用于去除滤镜后重绘。<br>
+
+```cangjie
+public func printCanvas(ctx: CanvasRenderingContext2D, image: PixelMap): Unit
+```
+
+
+### redrawCanvas
+
+从画布的指定区域取回像素，应用滤镜后重新绘制回画布（无返回值）。<br>
+
+```cangjie
+public func redrawCanvas(ctx: CanvasRenderingContext2D, filterType: FilterType, width: Int64, height: Int64): Unit
+```
+##### 参数：
+
+`ctx`: CanvasRenderingContext2D类型，绘图上下文。<br>
+`filterType`: FilterType枚举类型，指定应用的滤镜类型。<br>
+`width`: Int64类型，取回并重绘的区域宽度。<br>
+`height`: Int64类型，取回并重绘的区域高度。<br>
 
 ### 支持的FilterType
 ```cangjie

@@ -4,9 +4,9 @@
 
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v2.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.48.2-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.1.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -67,15 +67,16 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
 ├─AppScope
 ├─doc
 ├─entry
+│  ├─cjpm.toml
 │  └─src
 │      └─main
 │          ├─cangjie
 │          └─resources
 ├─lena
+│  ├─cjpm.toml
 │  └─src
 │      └─main
 │          ├─cangjie
-│          │  └─src
 │          └─resources
 └─hvigor
 
@@ -84,14 +85,16 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
 - `AppScope` 全局资源存放目录和应用全局信息配置目录
 - `doc` API文档和使用手册存放目录
 - `entry` 工程模块 - 编译生成一个HAP
+- `entry cjpm.toml` entry 模块的仓颉工程配置（6.1.1 默认放在模块根目录）
 - `entry src` APP代码目录
 - `entry src main` APP项目目录
-- `entry src main cangjie` 仓颉代码目录
+- `entry src main cangjie` 仓颉代码目录（对应 cjpm.toml 中的 src-dir）
 - `entry src main resources` 资源文件目录
 - `lena` 工程模块 - 编译生成一个har包
+- `lena cjpm.toml` lena 模块的仓颉工程配置（6.1.1 默认放在模块根目录）
 - `lena src` 模块代码目录
 - `lena src main` 模块项目目录
-- `lena src main cangjie` 仓颉代码目录
+- `lena src main cangjie` 仓颉代码目录（对应 cjpm.toml 中的 src-dir）
 - `lena src main resources` 资源文件目录
 - `hvigor` 构建工具目录
 
@@ -120,21 +123,16 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
          }
        }
        ```
-    4. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，在 [dependencies] 字段下添加
+    4. 修改自身应用 entry 下的 cjpm.toml 文件（6.1.1 默认位于模块根目录，即 `entry/cjpm.toml`），在 [dependencies] 字段下添加
         ``` toml
         [dependencies.lena]
-          path = "../../../../lena/src/main/cangjie"
-          version = "1.0.0"
+          path = "../lena"
         ```
        toml变为
         ``` toml
         [dependencies]
-          [dependencies.cj_res_entry]
-            path = "./cj_res"
-            version = "1.0.0"
           [dependencies.lena]
-            path = "../../../../lena/src/main/cangjie"
-            version = "1.0.0"
+            path = "../lena"
         ```
     5. 在项目中使用 import lena.* 引用该项目
        ```cangjie
@@ -142,18 +140,34 @@ image-filters-cj 是图像处理库 [lena.js](https://github.com/davidsonfellipe
        ```
 
 ### 功能示例
+lena 对外提供 4 个接口，`rawImg` 为应用自行取得的 `PixelMap`（本仓库 DEMO 通过 entry 内的 `PixelMapUtils.createPixelMap` 从媒体资源载入）：
+
+```cangjie
+import lena.*
+import ohos.image.PixelMap
+
+// 1. 直接对 PixelMap 应用滤镜，返回处理后的新 PixelMap
+let filtered: PixelMap = applyFilter(rawImg, FilterType.Contrast(50))
+
+// 2. 在 Canvas 上下文中应用滤镜并绘制到画布（无返回值）
+filterImage(context, FilterType.Sepia, rawImg)
+
+// 3. 从画布指定区域取回像素、应用滤镜后重新绘制回画布
+redrawCanvas(context, FilterType.Grayscale, imgWidth, imgHeight)
+
+// 4. 把 PixelMap 原样绘制到画布，用于展示原图
+printCanvas(context, rawImg)
+```
+
+在 Cangjie UI 页面中的典型用法：
+
 ```cangjie
 @Entry
 @Component
 class EntryView {
-    @State var outPutPixelMap: ?PixelMap = Option<PixelMap>.None
-
-    @State var imgBitmap: ?ImageBitmap = Option<ImageBitmap>.None
-
-    @State
-    var imgWidth: Int64 = 0;
-    @State
-    var imgHeight: Int64 = 0;
+    @State var rawImg: ?PixelMap = Option<PixelMap>.None
+    @State var imgWidth: Int64 = 0
+    @State var imgHeight: Int64 = 0
 
     var settings: RenderingContextSettings = RenderingContextSettings(antialias: true)
     var context: CanvasRenderingContext2D = CanvasRenderingContext2D(this.settings)
@@ -163,25 +177,39 @@ class EntryView {
     }
 
     func resetImage() {
-        this.appliedFilters = ""
-        var context = getGlobalAbilityContext()
-        (this.imgBitmap, this.imgWidth, this.imgHeight) = PixelMapUtils.createImageBitmap(@r(app.media.lena), context)
+        // PixelMapUtils / getGlobalAbilityContext 为 DEMO 内的辅助实现，不由 lena 导出
+        let (pixelMap, width, height) = PixelMapUtils.createPixelMap(@r(app.media.lena), getGlobalAbilityContext())
+        this.rawImg = pixelMap
+        this.imgWidth = width
+        this.imgHeight = height
     }
     
     func build() {
-        Canvas(this.context).onReady({ =>
-            this.context.drawImage(this.imgBitmap.getOrThrow(), 0, 0, imgWidth, imgHeight)
-            this.outPutPixelMap = applyFilter(this.context, this.filterTypes[Int64(this.selectIndex)].filterType, imgWidth, imgHeight)
-            this.context.drawImage(this.outPutPixelMap.getOrThrow(), 0, 0, imgWidth, imgHeight)
-        })
+        Column {
+            Button("Apply").onClick({evt =>
+                this.rawImg = applyFilter(this.rawImg.getOrThrow(), FilterType.Contrast(50))
+                this.context.drawImage(this.rawImg.getOrThrow(), 0, 0, imgWidth, imgHeight, 0, 0, imgWidth, imgHeight)
+            })
+            Button("Remove Filter").onClick({evt =>
+                resetImage()
+                this.context.drawImage(this.rawImg.getOrThrow(), 0, 0, imgWidth, imgHeight, 0, 0, imgWidth, imgHeight)
+            })
+            Row {
+                Canvas(this.context).onReady({ =>
+                    this.context.drawImage(this.rawImg.getOrThrow(), 0, 0, imgWidth, imgHeight, 0, 0, imgWidth, imgHeight)
+                })
+            }
+        }
     }
 }
 ```
-仅演示API使用，详细例子可参考[DEMO](./entry/src/main/cangjie/src/index.cj)。
+仅演示API使用，详细例子可参考[DEMO](./entry/src/main/cangjie/index.cj)。
 
 ## 约束与限制
 
-1. 当前基于 deveco-studio-5.0.3.910 版本实现
+在下述版本验证通过：
+
+    DevEco Studio 6.1.1 Release(6.1.1.280)
 
 ## 开源协议
 
